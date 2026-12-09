@@ -19,9 +19,6 @@ feature_columns = joblib.load("feature_columns.pkl")
 st.title("Sleep Duration Predictor")
 st.write("Enter lifestyle and health details to predict hours of sleep per night.")
 
-# Model choice
-model_name = st.selectbox("Choose a model", list(models.keys()))
-
 # Inputs
 col1, col2 = st.columns(2)
 
@@ -70,9 +67,12 @@ for prefix, choice in [
 
 X_input = pd.DataFrame([row])[feature_columns]
 
-# Predict
+# Predict with all three models
 if st.button("Predict"):
-    prediction = models[model_name].predict(X_input)[0]
-    st.success(f"Predicted sleep duration: {prediction:.1f} hours")
+    st.subheader("Predicted sleep duration")
+    c1, c2, c3 = st.columns(3)
+    for column, (name, model) in zip([c1, c2, c3], models.items()):
+        pred = model.predict(X_input)[0]
+        column.metric(name, f"{pred:.1f} hrs")
 
 st.caption("Educational project. Not medical advice.")
